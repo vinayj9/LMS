@@ -1,18 +1,22 @@
-import { sanityFetch } from "../live";
 import { defineQuery } from "groq";
+import { sanityFetch } from "../live";
+import type { GetCourseBySlugQueryResult } from "@/sanity.types";
 
-async function getCourseBySlug(slug: string) {
-  const getCourseBySlugQuery =
-    defineQuery(`*[_type == "course" && slug.current == $slug][0] {
+const getCourseBySlugQuery = defineQuery(`
+  *[_type == "course" && slug.current == $slug][0] {
+    ...,
+    "category": category->{...},
+    "instructor": instructor->{...},
+    "modules": modules[]-> {
       ...,
-      "category": category->{...},
-      "instructor": instructor->{...},
-      "modules": modules[]-> {
-        ...,
-        "lessons": lessons[]-> {...}
-      }
-    }`);
+      "lessons": lessons[]-> {...}
+    }
+  }
+`);
 
+export default async function getCourseBySlug(
+  slug: string
+): Promise<GetCourseBySlugQueryResult> {
   const course = await sanityFetch({
     query: getCourseBySlugQuery,
     params: { slug },
@@ -20,5 +24,3 @@ async function getCourseBySlug(slug: string) {
 
   return course.data;
 }
-
-export default getCourseBySlug;

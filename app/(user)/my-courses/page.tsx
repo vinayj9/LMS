@@ -13,19 +13,25 @@ export default async function MyCoursesPage() {
     return redirect("/");
   }
 
-  const enrolledCourses = await getEnrolledCourses(user.id);
+const enrolledCourses = await getEnrolledCourses(user.id);
+
+if (!enrolledCourses.length) {
+  // optional: show empty state instead of redirect
+}
 
   // Get progress for each enrolled course
   const coursesWithProgress = await Promise.all(
-    enrolledCourses.map(async ({ course }) => {
+    enrolledCourses.map(async (enrollment) => {
+      const course = enrollment.course;
       if (!course) return null;
+
       const progress = await getCourseProgress(user.id, course._id);
+
       return {
         course,
         progress: progress.courseProgress,
       };
-    })
-  );
+  }));
 
   return (
     <div className="h-full pt-16">

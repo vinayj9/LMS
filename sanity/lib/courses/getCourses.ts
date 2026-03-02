@@ -1,14 +1,20 @@
 import { sanityFetch } from "../live";
 import { defineQuery } from "groq";
+import type { GetCoursesQueryResult } from "@/sanity.types";
 
-export async function getCourses() {
-  const getCoursesQuery = defineQuery(`*[_type == "course"] {
-    ...,
-    "slug": slug.current,
-    "category": category->{...},
-    "instructor": instructor->{...}
-  }`);
+const getCoursesQuery = defineQuery(`
+*[_type == "course"] {
+  ...,
+  "slug": slug.current,
+  "category": category->{...},
+  "instructor": instructor->{...}
+}
+`);
 
-  const courses = await sanityFetch({ query: getCoursesQuery });
-  return courses.data;
+export async function getCourses(): Promise<GetCoursesQueryResult> {
+  const result = await sanityFetch({
+    query: getCoursesQuery,
+  });
+
+  return result.data as GetCoursesQueryResult;
 }

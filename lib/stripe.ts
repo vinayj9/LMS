@@ -5,7 +5,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-03-31.basil", // Use the latest API version
+  apiVersion: "2026-02-25.clover", // Use the latest API version
 });
 
 export default stripe;

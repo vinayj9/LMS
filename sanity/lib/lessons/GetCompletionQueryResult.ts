@@ -1,6 +1,6 @@
 import { defineQuery } from "groq";
 import { sanityFetch } from "../live";
-
+import type { GetCompletionsQueryResult } from "@/sanity.types";
 export async function getLessonCompletions(
   studentId: string,
   courseId: string
@@ -20,12 +20,14 @@ export async function getLessonCompletions(
     }
   }`);
 
-  const result = await sanityFetch({
-    query: getCompletionsQuery,
-    params: { studentId, courseId },
-  });
+const result = await sanityFetch({
+  query: getCompletionsQuery,
+  params: { studentId, courseId },
+});
 
-  const { course, completedLessons } = result.data;
+const data = result.data as GetCompletionsQueryResult;
+const { course, completedLessons } = data;
+
 
   // Calculate module progress
   const moduleProgress = course?.modules?.map((module) => {

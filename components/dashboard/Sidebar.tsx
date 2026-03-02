@@ -21,7 +21,6 @@ import { usePathname } from "next/navigation";
 import {
   GetCourseByIdQueryResult,
   GetCompletionsQueryResult,
-  Module,
 } from "@/sanity.types";
 import { useSidebar } from "@/components/providers/SidebarProvider";
 import { useEffect, useState } from "react";
@@ -34,6 +33,10 @@ import {
 import DarkModeToggle from "../DarkModeToggle";
 import { CourseProgress } from "@/components/CourseProgress";
 import { calculateCourseProgress } from "@/lib/courseProgress";
+type ExpandedModule =
+  NonNullable<
+    NonNullable<GetCourseByIdQueryResult>["modules"]
+  >[number];
 
 interface SidebarProps {
   course: GetCourseByIdQueryResult;
@@ -70,10 +73,10 @@ export function Sidebar({ course, completedLessons = [] }: SidebarProps) {
     return null;
   }
 
-  const progress = calculateCourseProgress(
-    course.modules as unknown as Module[],
-    completedLessons
-  );
+const progress = calculateCourseProgress(
+  course.modules as ExpandedModule[] | null,
+  completedLessons
+);
 
   const SidebarContent = () => (
     <div className="h-full flex flex-col">
